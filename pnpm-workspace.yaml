@@ -1,0 +1,10 @@
+# This line specifies that all directories under the "apps" folder are included as packages.
+packages:
+  - "apps/*"
+
+allowBuilds:
+  '@prisma/engines': false
+  esbuild: true
+  prisma: false
+  sharp: false
+  unrs-resolver: false

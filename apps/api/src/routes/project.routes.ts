@@ -1,0 +1,48 @@
+import { Router } from "express";
+
+import {
+  getProjectsController,
+  getProjectController,
+  createProjectController,
+  updateProjectController,
+  patchProjectController,
+  deleteProjectController,
+  getProjectsPaginatedController,
+} from "../controllers/project.controller.js";
+
+import { validate } from "../middleware/validate.middleware.js";
+
+// Why introduce schemas/?
+// Because validation rules shouldn't be duplicated across controllers.
+// For example, project creation and project updating both need to validate titles.
+// Will define those rules once and reuse them.
+import {
+  createProjectSchema,
+  updateProjectSchema,
+  patchProjectSchema,
+} from "../schemas/project.schema.js";
+
+const router = Router();
+
+// GET all projects
+router.get("/", getProjectsController);
+
+// GET paginated projects
+router.get("/paginated", getProjectsPaginatedController);
+
+// GET single project
+router.get("/:id", getProjectController);
+
+// CREATE project
+router.post("/", validate(createProjectSchema), createProjectController);
+
+// REPLACE project
+router.put("/:id", validate(updateProjectSchema), updateProjectController);
+
+// PARTIALLY UPDATE project
+router.patch("/:id", validate(patchProjectSchema), patchProjectController);
+
+// DELETE project
+router.delete("/:id", deleteProjectController);
+
+export default router;
