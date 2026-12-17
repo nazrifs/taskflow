@@ -10,6 +10,7 @@ import {
   getProjectsPaginatedController,
 } from "../controllers/project.controller.js";
 
+import { authenticate } from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 
 // Why introduce schemas/?
@@ -23,6 +24,9 @@ import {
 } from "../schemas/project.schema.js";
 
 const router = Router();
+
+// All project routes are protected and require authentication
+router.use(authenticate);
 
 // GET all projects
 router.get("/", getProjectsController);

@@ -1,8 +1,11 @@
 import { prisma } from "../utils/prisma.js";
 
 // Retrieve all projects
-export const findAllProjects = async () => {
+export const findAllProjects = async (ownerId: bigint) => {
   const projects = await prisma.project.findMany({
+    where: {
+      ownerId,
+    },
     orderBy: {
       createdAt: "desc",
     },
@@ -94,21 +97,26 @@ export const deleteProjectRecord = async (id: bigint) => {
 };
 
 // Retrieve projects with pagination and optional search
+// db only returns projects belonging to the specified user
 export const findProjectsPaginated = async (
+  ownerId: bigint,
   page: number,
   limit: number,
   search?: string,
 ) => {
   const skip = (page - 1) * limit;
 
-  const where = search
-    ? {
-        title: {
-          contains: search,
-          mode: "insensitive" as const,
-        },
-      }
-    : {};
+  const where = {
+    ownerId,
+    ...(search
+      ? {
+          title: {
+            contains: search,
+            mode: "insensitive" as const,
+          },
+        }
+      : {}),
+  };
 
   const [projects, total] = await prisma.$transaction([
     prisma.project.findMany({
@@ -120,9 +128,7 @@ export const findProjectsPaginated = async (
       },
     }),
 
-    prisma.project.count({
-      where,
-    }),
+    prisma.project.count({ where }),
   ]);
 
   return {

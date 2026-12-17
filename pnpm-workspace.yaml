@@ -4,6 +4,7 @@ packages:
 
 allowBuilds:
   '@prisma/engines': false
+  argon2: true
   esbuild: true
   prisma: false
   sharp: false

@@ -10,33 +10,34 @@ import {
 import { AppError } from "../utils/app-error.js";
 
 // Get all projects
-export const getAllProjects = async () => {
-  return await findAllProjects();
+export const getAllProjects = async (ownerId: number) => {
+  return await findAllProjects(BigInt(ownerId));
 };
 
 // Get project by ID
-export const getProjectById = async (id: number) => {
+export const getProjectById = async (id: number, ownerId: number) => {
   const project = await findProjectById(BigInt(id));
 
-  if (!project) {
+  if (!project || project.ownerId !== ownerId) {
     throw new AppError("Project not found", 404);
   }
 
   return project;
 };
 
-// Create project
-export const createProject = async (title: string, description: string) => {
-  // Temporary development owner.
-  // Later, we'll obtain this from authentication.
-  const ownerId = 1n;
-
-  return await createProjectRecord(title, description, ownerId);
+// Create project (owner comes from the authenticated request)
+export const createProject = async (
+  title: string,
+  description: string,
+  ownerId: number,
+) => {
+  return await createProjectRecord(title, description, BigInt(ownerId));
 };
 
 // Update a project
 export const updateProject = async (
   id: number,
+  ownerId: number,
   data: {
     title: string;
     description: string;
@@ -44,7 +45,7 @@ export const updateProject = async (
 ) => {
   const existingProject = await findProjectById(BigInt(id));
 
-  if (!existingProject) {
+  if (!existingProject || existingProject.ownerId !== ownerId) {
     throw new AppError("Project not found", 404);
   }
 
@@ -54,6 +55,7 @@ export const updateProject = async (
 // Partially update a project
 export const patchProject = async (
   id: number,
+  ownerId: number,
   data: {
     title?: string;
     description?: string;
@@ -61,7 +63,7 @@ export const patchProject = async (
 ) => {
   const existingProject = await findProjectById(BigInt(id));
 
-  if (!existingProject) {
+  if (!existingProject || existingProject.ownerId !== ownerId) {
     throw new AppError("Project not found", 404);
   }
 
@@ -69,10 +71,10 @@ export const patchProject = async (
 };
 
 // Delete a project
-export const deleteProject = async (id: number) => {
+export const deleteProject = async (id: number, ownerId: number) => {
   const existingProject = await findProjectById(BigInt(id));
 
-  if (!existingProject) {
+  if (!existingProject || existingProject.ownerId !== ownerId) {
     throw new AppError("Project not found", 404);
   }
 
@@ -81,13 +83,10 @@ export const deleteProject = async (id: number) => {
 
 // Get paginated projects
 export const getProjectsPaginated = async (
+  ownerId: number,
   page: number,
   limit: number,
-  search?: string
+  search?: string,
 ) => {
-  return await findProjectsPaginated(
-    page,
-    limit,
-    search
-  );
+  return await findProjectsPaginated(BigInt(ownerId), page, limit, search);
 };

@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 
+import authRoutes from "./routes/auth.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 import projectRoutes from "./routes/project.routes.js";
 
 import { notFoundHandler } from "./middleware/not-found.middleware.js";
@@ -22,6 +24,12 @@ app.get("/api/health", (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// Auth routes
+app.use("/api/auth", authRoutes);
+
+// Admin routes
+app.use("/api/admin", adminRoutes);
 
 // Project routes
 app.use("/api/projects", projectRoutes);

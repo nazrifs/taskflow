@@ -19,7 +19,7 @@ export const getProjectsController = async (
   next: NextFunction,
 ) => {
   try {
-    const projects = await getAllProjects();
+    const projects = await getAllProjects(req.user!.id);
 
     res.status(200).json({
       success: true,
@@ -47,7 +47,7 @@ export const getProjectController = async (
       return;
     }
 
-    const project = await getProjectById(id);
+    const project = await getProjectById(id, req.user!.id);
 
     res.status(200).json({
       success: true,
@@ -84,6 +84,7 @@ export const createProjectController = async (
     const project = await createProject(
       title.trim(),
       description?.trim() ?? "",
+      req.user!.id, // populated by authentication middleware, exclamation mark tells TScript that the property is present
     );
 
     res.status(201).json({
@@ -109,7 +110,7 @@ export const updateProjectController = async (
       throw new AppError("Invalid project ID", 400);
     }
 
-    const project = await updateProject(id, req.body);
+    const project = await updateProject(id, req.user!.id, req.body);
 
     res.status(200).json({
       success: true,
@@ -134,7 +135,7 @@ export const patchProjectController = async (
       throw new AppError("Invalid project ID", 400);
     }
 
-    const project = await patchProject(id, req.body);
+    const project = await patchProject(id, req.user!.id, req.body);
 
     res.status(200).json({
       success: true,
@@ -159,7 +160,7 @@ export const deleteProjectController = async (
       throw new AppError("Invalid project ID", 400);
     }
 
-    await deleteProject(id);
+    await deleteProject(id, req.user!.id);
 
     res.status(200).json({
       success: true,
@@ -192,7 +193,12 @@ export const getProjectsPaginatedController = async (
       throw new AppError("Invalid pagination parameters", 400);
     }
 
-    const result = await getProjectsPaginated(page, limit, search);
+    const result = await getProjectsPaginated(
+      req.user!.id,
+      page,
+      limit,
+      search,
+    );
 
     res.status(200).json({
       success: true,
