@@ -11,6 +11,9 @@ import {
 } from "../controllers/project.controller.js";
 
 import { authenticate } from "../middleware/auth.middleware.js";
+
+import taskRoutes from "./task.routes.js";
+
 import { validate } from "../middleware/validate.middleware.js";
 
 // Why introduce schemas/?
@@ -27,6 +30,9 @@ const router = Router();
 
 // All project routes are protected and require authentication
 router.use(authenticate);
+
+// Nested task routes under projects
+router.use("/:projectId/tasks", taskRoutes);
 
 // GET all projects
 router.get("/", getProjectsController);
