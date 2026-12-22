@@ -21,5 +21,20 @@ services:
       timeout: 5s
       retries: 5
 
+  test-db:
+    image: postgres:17
+    container_name: taskflow-test-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: taskflow
+      POSTGRES_PASSWORD: taskflow
+      POSTGRES_DB: taskflow_test
+    ports:
+      - "5434:5432"
+    volumes:
+      - taskflow_test_data:/var/lib/postgresql/data
+
 volumes:
   taskflow_postgres_data:
+  taskflow_data:
+  taskflow_test_data:
